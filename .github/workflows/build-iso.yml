@@ -15,6 +15,8 @@ jobs:
     name: Gerar ISO (Debian trixie + live-build)
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    # live-build precisa de chroot/mounts: container Debian oficial
+    # em modo privilegiado, que é o ambiente suportado pelo live-build.
     container:
       image: debian:trixie
       options: --privileged
@@ -29,8 +31,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Gerar a ISO com live-build
-        working-directory: linux
         run: |
+          # A pasta pode estar na raiz (linux/) ou aninhada (aura-os/linux/),
+          # conforme o upload pelo navegador.
+          if [ -d aura-os/linux ]; then cd aura-os/linux; else cd linux; fi
           # Upload pelo navegador do GitHub perde a permissão de execução:
           # sem isto, auto/config e os hooks Aura são ignorados em silêncio.
           chmod +x auto/config config/hooks/normal/*.hook.chroot
@@ -41,8 +45,8 @@ jobs:
           lb build
 
       - name: Preparar ISO + checksum
-        working-directory: linux
         run: |
+          if [ -d aura-os/linux ]; then cd aura-os/linux; else cd linux; fi
           ls -lh ./*.iso
           sha256sum ./*.iso | tee aura-os-iso.sha256.txt
 
@@ -53,6 +57,8 @@ jobs:
           path: |
             linux/*.iso
             linux/aura-os-iso.sha256.txt
+            aura-os/linux/*.iso
+            aura-os/linux/aura-os-iso.sha256.txt
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
