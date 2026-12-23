@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Aura Company
-Comment=Technology without limits
-Exec=xdg-open https://aura-company--ivesneto70.replit.app
-Icon=/usr/share/pixmaps/aura-logo.png
-Terminal=false
-Categories=Network;
