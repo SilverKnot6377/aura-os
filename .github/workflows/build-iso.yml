@@ -1,0 +1,52 @@
+name: Aura OS — Build ISO
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    name: Gerar ISO (Debian trixie + live-build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Instalar ferramentas de build
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates live-build debootstrap xorriso squashfs-tools
+
+      - name: Baixar o código (aura-os)
+        uses: actions/checkout@v4
+
+      - name: Gerar a ISO com live-build
+        working-directory: linux
+        run: |
+          lb clean --purge || true
+          lb build
+
+      - name: Preparar ISO + checksum
+        working-directory: linux
+        run: |
+          ls -lh ./*.iso
+          sha256sum ./*.iso | tee aura-os-iso.sha256.txt
+
+      - name: Publicar a ISO como artifact (baixar em até 7 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-os-iso
+          path: |
+            linux/*.iso
+            linux/aura-os-iso.sha256.txt
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
