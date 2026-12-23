@@ -31,7 +31,13 @@ jobs:
       - name: Gerar a ISO com live-build
         working-directory: linux
         run: |
-          lb clean --purge || true
+          # Upload pelo navegador do GitHub perde a permissão de execução:
+          # sem isto, auto/config e os hooks Aura são ignorados em silêncio.
+          chmod +x auto/config config/hooks/normal/*.hook.chroot
+          # lb config corre auto/config e gera config/* (trixie, Aura OS 0.1,
+          # utilizador aura...). Sem este passo, lb build numa checkout nova
+          # não tem configuração gerada e a build falha / ignora as opções.
+          lb config
           lb build
 
       - name: Preparar ISO + checksum
