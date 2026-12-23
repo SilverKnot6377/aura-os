@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aura Inbox
+Comment=Triagem de leads com IA — o primeiro app da Aura Company
+Exec=xdg-open https://aura-inbox-bice.vercel.app
+Icon=/usr/share/pixmaps/aura-logo.png
+Terminal=false
+Categories=Office;Network;

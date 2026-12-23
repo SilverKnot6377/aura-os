@@ -1,0 +1,21 @@
+#!/bin/sh
+# Aura OS — configuração do live-build (Debian trixie, amd64)
+# Gerar com: sudo lb build   (ver ../README.md)
+set -e
+
+lb config noauto \
+    --distribution trixie \
+    --architectures amd64 \
+    --binary-images iso-hybrid \
+    --debian-installer none \
+    --bootloaders "grub-efi,syslinux" \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --firmware-chroot true \
+    --linux-flavours amd64 \
+    --memtest none \
+    --iso-application "Aura OS" \
+    --iso-publisher "Aura Company" \
+    --iso-volume "Aura OS 0.1" \
+    --image-name "aura-os-0.1" \
+    --bootappend-live "boot=live components quiet splash username=aura hostname=aura-os" \
+    "${@}"

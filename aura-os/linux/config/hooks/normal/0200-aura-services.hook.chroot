@@ -1,0 +1,14 @@
+#!/bin/sh
+# Aura OS — serviços por omissão (segurança sem fricção)
+set -e
+
+# Firewall ativa por omissão
+ufw --force enable || true
+
+# Atualizações de segurança automáticas
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'CONF'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+CONF
+
+# Sem telemetria, sem conta obrigatória: nada a ativar aqui de propósito.

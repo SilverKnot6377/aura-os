@@ -1,0 +1,17 @@
+# Aura OS — sessão desktop leve (XFCE tematizado)
+xorg
+lightdm
+lightdm-gtk-greeter
+xfce4
+xfce4-goodies
+xfce4-whiskermenu-plugin
+xfce4-pulseaudio-plugin
+xfce4-power-manager
+xfce4-screenshooter
+thunar-archive-plugin
+network-manager-gnome
+blueman
+fonts-inter
+fonts-jetbrains-mono
+papirus-icon-theme
+arc-theme
