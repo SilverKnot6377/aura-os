@@ -15,8 +15,6 @@ jobs:
     name: Gerar ISO (Debian trixie + live-build)
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    # live-build precisa de chroot/mounts: container Debian oficial
-    # em modo privilegiado, que é o ambiente suportado pelo live-build.
     container:
       image: debian:trixie
       options: --privileged
@@ -37,8 +35,8 @@ jobs:
           if [ -d aura-os/linux ]; then cd aura-os/linux; else cd linux; fi
           # Upload pelo navegador do GitHub perde a permissão de execução:
           # sem isto, auto/config e os hooks Aura são ignorados em silêncio.
-          chmod +x auto/config config/hooks/normal/*.hook.chroot
-          # lb config corre auto/config e gera config/* (trixie, Aura OS 0.1,
+          chmod +x auto/config config/hooks/normal/*.hook.chroot config/hooks/normal/*.hook.binary
+          # lb config corre auto/config e gera config/* (trixie, Aura OS 0.2,
           # utilizador aura...). Sem este passo, lb build numa checkout nova
           # não tem configuração gerada e a build falha / ignora as opções.
           lb config
