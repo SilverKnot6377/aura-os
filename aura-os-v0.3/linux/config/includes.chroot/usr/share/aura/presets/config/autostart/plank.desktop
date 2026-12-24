@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Dock Aura
-Exec=plank
-Icon=aura-logo
-Terminal=false
-X-GNOME-Autostart-enabled=true
