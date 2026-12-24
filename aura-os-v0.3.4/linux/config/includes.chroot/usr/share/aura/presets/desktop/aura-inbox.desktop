@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aura Inbox
+Comment=O app completo — entra com a conta founding da tua empresa
+Exec=/usr/local/bin/aura-inbox
+Icon=aura-logo
+Terminal=false
+Categories=Office;Network;
+StartupWMClass=AuraInbox

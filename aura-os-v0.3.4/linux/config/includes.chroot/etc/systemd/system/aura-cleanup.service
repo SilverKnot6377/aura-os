@@ -1,0 +1,12 @@
+[Unit]
+Description=Aura OS — limpeza pós-instalação (pacotes live e instalador)
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aura-post-install-cleanup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

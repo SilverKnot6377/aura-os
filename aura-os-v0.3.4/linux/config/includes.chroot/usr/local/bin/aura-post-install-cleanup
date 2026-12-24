@@ -1,0 +1,89 @@
+#!/bin/sh
+# Aura OS — limpeza pós-instalação (pacotes live + instalador).
+#
+# Princípio (v0.3.3): esta limpeza NUNCA pode declarar a instalação
+# falhada. Nas v0.3.1/v0.3.2 ela corria no módulo "packages" do
+# Calamares como um único "apt-get --purge remove <lista>" e devolvia
+# código 100 no fim: basta um nome da lista não estar instalado no
+# sistema alvo (ex.: live-tools é só Recommends do live-config/
+# live-boot e não está nas nossas package-lists) e, sem índices apt
+# no chroot, o apt nem consegue localizar esse pacote — o comando
+# inteiro falha e o Calamares marca "Installation Failed" mesmo com
+# o sistema já instalado.
+#
+# Aqui removemos um a um, só os que estiverem realmente instalados,
+# cada remoção tolerante a falha, e saímos sempre com código 0.
+# Corre em dois sítios:
+#   1. No chroot do alvo, via shellprocess do Calamares (--chroot;
+#      /proc/cmdline aí ainda é o da sessão live, por isso a guarda
+#      boot=live não se aplica nesse modo).
+#   2. No primeiro arranque do sistema instalado, via
+#      aura-cleanup.service (rede de segurança; na sessão live a
+#      guarda boot=live faz sair sem tocar em nada nem se desativar).
+set -u
+
+LOG=/var/log/aura-cleanup.log
+log() { echo "aura-cleanup: $*" >>"$LOG" 2>/dev/null || true; }
+
+if [ "${1:-}" != "--chroot" ]; then
+    if grep -q "boot=live" /proc/cmdline 2>/dev/null; then
+        exit 0
+    fi
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+removed_live_boot=0
+
+# Ordem: primeiro quem depende, depois as bases. Cada pacote só é
+# tentado se estiver instalado; apt primeiro, dpkg forçado como
+# reserva; nenhuma falha interrompe nem propaga.
+for pkg in calamares-settings-debian calamares \
+           live-config live-config-systemd \
+           live-boot live-boot-initramfs-tools \
+           live-tools live-boot-doc live-config-doc; do
+    status=$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)
+    case "$status" in
+        *"install ok installed"*)
+            log "a remover $pkg"
+            if apt-get --purge -q -y remove "$pkg" >>"$LOG" 2>&1; then
+                log "$pkg removido (apt)"
+            elif dpkg --purge --force-depends --force-remove-reinstreq "$pkg" >>"$LOG" 2>&1; then
+                log "$pkg removido (dpkg)"
+            else
+                log "AVISO: não consegui remover $pkg (segue na mesma)"
+            fi
+            [ "$pkg" = "live-boot" ] && removed_live_boot=1
+            ;;
+        *)
+            log "$pkg não está instalado, salto"
+            ;;
+    esac
+done
+
+# Serviços live desativados mesmo se algum pacote tiver ficado.
+systemctl disable live-config.service >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/multi-user.target.wants/live-config.service
+
+# Sem instalador no sistema instalado: menu, skel e desktops criados.
+rm -f /usr/share/applications/calamares.desktop \
+      /usr/share/applications/install-debian.desktop \
+      /etc/skel/Desktop/aura-installer.desktop \
+      /etc/skel/Desktop/install-debian.desktop
+for d in /home/*/Desktop; do
+    [ -d "$d" ] && rm -f "$d/aura-installer.desktop" "$d/install-debian.desktop"
+done
+
+# Initramfs sem hooks live (no Calamares o módulo initramfs corre a
+# seguir e regenera outra vez; aqui é para o caminho primeiro-arranque).
+if [ "$removed_live_boot" = "1" ] && [ "${1:-}" != "--chroot" ]; then
+    update-initramfs -u >>"$LOG" 2>&1 || true
+fi
+
+# Rede de segurança cumpriu: não correr outra vez no sistema instalado.
+if [ "${1:-}" != "--chroot" ]; then
+    systemctl disable aura-cleanup.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/multi-user.target.wants/aura-cleanup.service
+fi
+
+log "limpeza terminada"
+exit 0
