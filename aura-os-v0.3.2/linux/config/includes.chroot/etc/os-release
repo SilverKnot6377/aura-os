@@ -1,0 +1,10 @@
+PRETTY_NAME="Aura OS 0.3.2"
+NAME="Aura OS"
+VERSION_ID="0.3.2"
+VERSION="0.3.2 (orbital)"
+ID=aura-os
+ID_LIKE=debian
+HOME_URL="https://aura-company--ivesneto70.replit.app"
+SUPPORT_URL="https://aura-company--ivesneto70.replit.app"
+BUG_REPORT_URL="https://aura-company--ivesneto70.replit.app"
+LOGO=aura-logo
