@@ -1,0 +1,19 @@
+#!/bin/sh
+# Aura OS — menu de energia (reserva acessível pelo menu Aura OS;
+# o botão principal é o plugin "actions" no canto direito da barra).
+# Suspender/Reiniciar/Desligar via logind: sem senha em sessão local.
+choice=$(zenity --list --title="Energia" --text="O que queres fazer?" \
+    --column="Ação" --hide-header --width=340 --height=320 \
+    "Suspender" "Reiniciar" "Desligar" "Bloquear" "Terminar sessão" 2>/dev/null) || exit 0
+case "$choice" in
+    Suspender) systemctl suspend ;;
+    Reiniciar)
+        zenity --question --title="Reiniciar" --text="Reiniciar o Aura OS agora?" 2>/dev/null \
+            && systemctl reboot ;;
+    Desligar)
+        zenity --question --title="Desligar" --text="Desligar o Aura OS agora?" 2>/dev/null \
+            && systemctl poweroff ;;
+    Bloquear) xflock4 ;;
+    "Terminar sessão") xfce4-session-logout --logout ;;
+esac
+exit 0

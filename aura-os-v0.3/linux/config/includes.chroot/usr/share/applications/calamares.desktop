@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar o Aura OS
+Comment=Instala o Aura OS neste computador
+Exec=pkexec calamares
+Icon=aura-logo
+Terminal=false
+Categories=System;

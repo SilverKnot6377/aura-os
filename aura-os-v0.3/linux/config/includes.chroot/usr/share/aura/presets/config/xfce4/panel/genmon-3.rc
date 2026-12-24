@@ -1,0 +1,6 @@
+Command=/usr/local/bin/aura-orbits
+UseLabel=0
+Text=● ● ●
+UpdatePeriod=1
+Font=Inter 9
+SingleRow=true

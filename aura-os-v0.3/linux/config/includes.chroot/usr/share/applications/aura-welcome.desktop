@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bem-vindo ao Aura OS
+Comment=Conhece o teu novo sistema — Aura Company
+Exec=xdg-open /usr/share/aura/welcome/index.html
+Icon=aura-logo
+Terminal=false
+Categories=System;
