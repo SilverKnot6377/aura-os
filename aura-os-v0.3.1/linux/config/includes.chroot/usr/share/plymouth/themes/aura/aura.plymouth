@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Aura
-Description=Aura OS — intro orbital com a logo oficial
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/aura
-ScriptFile=/usr/share/plymouth/themes/aura/aura.script
