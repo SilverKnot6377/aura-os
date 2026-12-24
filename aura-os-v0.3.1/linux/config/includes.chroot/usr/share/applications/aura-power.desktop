@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Energia
+Comment=Suspender, reiniciar ou desligar o Aura OS
+Exec=/usr/local/bin/aura-power
+Icon=system-shutdown
+Terminal=false
+Categories=System;
+Keywords=energia;desligar;reiniciar;suspender;shutdown;reboot;suspend;
