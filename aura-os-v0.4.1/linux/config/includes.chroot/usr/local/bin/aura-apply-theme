@@ -1,0 +1,62 @@
+#!/bin/sh
+# Aura OS — garante o visual do protótipo no monitor real (VM ou hardware).
+# Idempotente: pode correr em todos os logins sem estragar nada.
+set -u
+WALL=/usr/share/backgrounds/aura/aura-wallpaper.png
+PRESETS=/usr/share/aura/presets/config
+MARK="$HOME/.config/aura-visual-v041-aplicado"
+
+# Primeira vez (live ou instalado, mesmo se o skel falhar): copia presets
+# Aura para o utilizador e reinicia painel/desktop para os lerem.
+if [ ! -f "$MARK" ] && [ -d "$PRESETS" ]; then
+    mkdir -p "$HOME/.config"
+    cp -r "$PRESETS/." "$HOME/.config/" 2>/dev/null || true
+    # Ícones essenciais do desktop (Aura Inbox, Jarvis, Ficheiros, instalador)
+    if [ -d /usr/share/aura/presets/desktop ]; then
+        mkdir -p "$HOME/Desktop"
+        cp -f /usr/share/aura/presets/desktop/*.desktop "$HOME/Desktop/" 2>/dev/null || true
+        chmod +x "$HOME/Desktop/"*.desktop 2>/dev/null || true
+        # Instalador só faz sentido na sessão live
+        grep -q "boot=live" /proc/cmdline 2>/dev/null || rm -f "$HOME/Desktop/aura-installer.desktop"
+    fi
+    touch "$MARK"
+    (sleep 1; timeout 5 xfce4-panel -r >/dev/null 2>&1; timeout 5 xfdesktop --reload >/dev/null 2>&1) &
+fi
+
+# v0.3.2: fora o ícone genérico "Install Debian" (duplicava o nosso).
+rm -f "$HOME/Desktop/install-debian.desktop" "$HOME/Desktop/calamares.desktop" 2>/dev/null || true
+
+# v0.3.1 defensivo: desktop nunca preto. Se xfdesktop/plank/painel não
+# estiverem a correr (sessão live lenta/VM), arranca-os sem bloquear.
+( sleep 3
+  pgrep -x xfdesktop >/dev/null 2>&1 || nohup xfdesktop >/dev/null 2>&1 &
+  pgrep -x plank >/dev/null 2>&1 || nohup plank >/dev/null 2>&1 &
+  pgrep -x xfce4-panel >/dev/null 2>&1 || nohup xfce4-panel >/dev/null 2>&1 &
+) &
+
+# Dock sempre presente
+if command -v plank >/dev/null 2>&1 && ! pgrep -x plank >/dev/null 2>&1; then
+    (sleep 1; plank >/dev/null 2>&1) &
+fi
+
+if command -v xfconf-query >/dev/null 2>&1; then
+    xfconf-query -c xsettings -p /Net/ThemeName -s Aura 2>/dev/null || true
+    xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus-Dark 2>/dev/null || true
+    xfconf-query -c xfwm4 -p /general/theme -s Arc-Dark 2>/dev/null || true
+    # wallpaper em todos os monitores/áreas que o xfdesktop conhecer
+    for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}'); do
+        for ws in 0 1 2; do
+            base="/backdrop/screen0/monitor${mon}/workspace${ws}"
+            xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$WALL" 2>/dev/null ||             xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$WALL" 2>/dev/null || true
+            xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5 2>/dev/null || true
+        done
+    done
+fi
+
+# Boas-vindas só na primeira vez
+MARK="$HOME/.config/aura-welcome-shown"
+if [ ! -f "$MARK" ]; then
+    mkdir -p "$HOME/.config" && touch "$MARK"
+    (sleep 2; xdg-open /usr/share/aura/welcome/index.html >/dev/null 2>&1) &
+fi
+exit 0

@@ -1,0 +1,4 @@
+# Aura OS — GTK2 sobre Arc-Dark
+include "/usr/share/themes/Arc-Dark/gtk-2.0/gtkrc"
+gtk-color-scheme = "selected_bg_color:#6f66b8
+selected_fg_color:#ffffff"

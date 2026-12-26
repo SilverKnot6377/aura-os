@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Aura OS — aplicar visual
+Exec=/usr/local/bin/aura-apply-theme
+Icon=aura-logo
+Terminal=false
+X-GNOME-Autostart-enabled=true
