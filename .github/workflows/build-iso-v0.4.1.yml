@@ -1,0 +1,82 @@
+name: Aura OS — Build ISO
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-iso
+  cancel-in-progress: false
+
+jobs:
+  build-iso:
+    name: Gerar ISO (Debian trixie + live-build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: debian:trixie
+      options: --privileged
+    steps:
+      - name: Instalar ferramentas de build
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            git ca-certificates unzip live-build debootstrap xorriso squashfs-tools
+
+      - name: Baixar o código (aura-os)
+        uses: actions/checkout@v4
+
+      - name: Descompactar o pacote (um ficheiro só)
+        run: |
+          # Preferir o zip exato desta versão; senão o aura-os-*.zip
+          # mais recente por ordenação de versão. Nunca pastas antigas.
+          ZIP=""
+          if [ -f aura-os-v0.4.1.zip ]; then
+            ZIP=aura-os-v0.4.1.zip
+          else
+            ZIP=$(ls aura-os-v*.zip 2>/dev/null | sort -V | tail -n 1)
+          fi
+          if [ -z "$ZIP" ]; then
+            echo "::error::Não encontrei aura-os-v0.4.1.zip na raiz do repo. Sobe esse ficheiro único (Add file → Upload files) e corre outra vez. Pastas antigas são ignoradas de propósito."
+            exit 1
+          fi
+          echo "Pacote: $ZIP"
+          rm -rf _aura_build
+          mkdir -p _aura_build
+          unzip -q "$ZIP" -d _aura_build
+          LINUX_DIR=$(find _aura_build -maxdepth 3 -type d -name linux | head -n 1)
+          if [ -z "$LINUX_DIR" ]; then
+            echo "::error::O zip $ZIP não tem pasta linux lá dentro."
+            exit 1
+          fi
+          echo "Pasta linux: $LINUX_DIR"
+          echo "$LINUX_DIR" > _aura_build/linux-dir.txt
+
+      - name: Gerar a ISO com live-build
+        run: |
+          LINUX_DIR=$(cat _aura_build/linux-dir.txt)
+          cd "$LINUX_DIR"
+          # O zip preserva permissões, mas garantir na mesma:
+          chmod +x auto/config config/hooks/normal/*.hook.chroot config/hooks/normal/*.hook.binary
+          lb config
+          lb build
+
+      - name: Preparar ISO + checksum
+        run: |
+          LINUX_DIR=$(cat _aura_build/linux-dir.txt)
+          cd "$LINUX_DIR"
+          ls -lh ./*.iso
+          sha256sum ./*.iso | tee aura-os-iso.sha256.txt
+
+      - name: Publicar a ISO como artifact (baixar em até 7 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-os-iso
+          path: |
+            _aura_build/**/linux/*.iso
+            _aura_build/**/linux/aura-os-iso.sha256.txt
+          retention-days: 90
+          compression-level: 0
+          if-no-files-found: error
