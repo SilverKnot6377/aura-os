@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Jarvis
-Comment=O teu assistente Aura — abre o Muse
-Exec=xdg-open https://muse.ai
-Icon=aura-logo
-Terminal=false
-Categories=Network;Utility;
